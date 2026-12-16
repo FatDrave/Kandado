@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.ResetDonePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:ResetDoneViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="480" HorizontalOptions="Fill" Padding="24,48,24,32" Spacing="0">
+
+            <Border
+                WidthRequest="96"
+                HeightRequest="96"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 48"
+                BackgroundColor="{StaticResource Primary}"
+                HorizontalOptions="Center">
+                <Label
+                    Text="✓"
+                    FontSize="46"
+                    FontFamily="PoppinsBold"
+                    TextColor="{StaticResource White}"
+                    HorizontalTextAlignment="Center"
+                    VerticalTextAlignment="Center" />
+            </Border>
+
+            <Label
+                Text="Password Reset"
+                Style="{StaticResource TitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,22,0,6" />
+            <Label
+                Text="Your password has been changed. You can now log in with your new password."
+                Style="{StaticResource SubtitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,0,0,28" />
+
+            <Button
+                Text="Back to Login"
+                Style="{StaticResource PrimaryButton}"
+                Command="{Binding GoToLoginCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

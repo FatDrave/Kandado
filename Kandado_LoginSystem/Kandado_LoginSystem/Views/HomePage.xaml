@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:HomeViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="480" HorizontalOptions="Fill" Padding="24,32,24,32" Spacing="0">
+
+            <!-- Header -->
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Greeting}" Style="{StaticResource TitleLabel}" />
+                    <Label Text="Welcome back!" Style="{StaticResource SubtitleLabel}" />
+                </VerticalStackLayout>
+                <Image
+                    Grid.Column="1"
+                    Source="logo.png"
+                    HeightRequest="56"
+                    WidthRequest="56"
+                    VerticalOptions="Center" />
+            </Grid>
+
+            <!-- Placeholder card -->
+            <Border Style="{StaticResource CardBorder}" Padding="20" Margin="0,24,0,0">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="KANDADO"
+                        FontFamily="PoppinsBold"
+                        FontSize="12"
+                        CharacterSpacing="2"
+                        TextColor="{StaticResource Primary}" />
+                    <Label
+                        Text="Your secure space"
+                        FontFamily="PoppinsSemiBold"
+                        FontSize="18"
+                        TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+                    <Label
+                        Text="This is a placeholder for the Kandado home screen. Your account is protected with email verification and a backup code."
+                        Style="{StaticResource SubtitleLabel}"
+                        LineHeight="1.3" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Theme -->
+            <Border Style="{StaticResource CardBorder}" Padding="16,8" Margin="0,16,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="0">
+                        <Label
+                            Text="Dark theme"
+                            FontFamily="PoppinsSemiBold"
+                            FontSize="14" />
+                        <Label Text="Switch between light and dark" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                    <Switch
+                        Grid.Column="1"
+                        IsToggled="{Binding IsDarkTheme, Mode=TwoWay}"
+                        VerticalOptions="Center"
+                        MinimumHeightRequest="48"
+                        MinimumWidthRequest="48"
+                        SemanticProperties.Description="Dark theme" />
+                </Grid>
+            </Border>
+
+            <Button
+                Text="Sign Out"
+                Style="{StaticResource OutlineButton}"
+                Command="{Binding SignOutCommand}"
+                Margin="0,28,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
