@@ -1,0 +1,53 @@
+# Kandado .gitignore
+# Never commit keys, keystores, secrets or build output.
+
+# Signing / keystores
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.cer
+*.der
+*.mobileprovision
+*.snk
+key.properties
+signing/
+keystore/
+keystores/
+
+# Local secrets (Supabase publishable key, etc.)
+.env
+.env.*
+secrets.json
+secrets/
+LocalSecrets.*
+!LocalSecrets.example.txt
+appsettings*.Local.json
+*.local.json
+*.secret.*
+
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.apk
+*.aab
+*.ipa
+*.app
+*.dll
+*.pdb
+
+# IDE / user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.csproj.user
+
+# OS files
+.DS_Store
+Thumbs.db
