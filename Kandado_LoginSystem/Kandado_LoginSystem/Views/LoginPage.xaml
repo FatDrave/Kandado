@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:Kandado_LoginSystem.Controls"
+    xmlns:helpers="clr-namespace:Kandado_LoginSystem.Helpers"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:LoginViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Behaviors>
+        <helpers:ShakeBehavior />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="480" HorizontalOptions="Fill" Padding="24,32,24,0" Spacing="0">
+
+            <!-- Brand -->
+            <Image Source="logo.png" HeightRequest="84" WidthRequest="84" HorizontalOptions="Center" />
+            <Label
+                Text="KANDADO"
+                Style="{StaticResource BrandLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,8,0,0" />
+
+            <Label
+                Text="Welcome Back"
+                Style="{StaticResource TitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,26,0,4" />
+            <Label
+                Text="Sign in to access your account"
+                Style="{StaticResource SubtitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,0,0,24" />
+
+            <!-- Email -->
+            <Border Style="{StaticResource FieldBorder}">
+                <Entry
+                    Text="{Binding Email, Mode=TwoWay}"
+                    Placeholder="Email address"
+                    Keyboard="Email"
+                    ReturnType="Next" />
+            </Border>
+
+            <!-- Password -->
+            <Border Style="{StaticResource FieldBorder}" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Entry
+                        Grid.Column="0"
+                        Text="{Binding Password, Mode=TwoWay}"
+                        Placeholder="Password"
+                        IsPassword="{Binding IsPasswordHidden}"
+                        ReturnType="Done"
+                        ReturnCommand="{Binding LoginCommand}" />
+                    <Button
+                        Grid.Column="1"
+                        Text="👁"
+                        Style="{StaticResource LinkButton}"
+                        WidthRequest="48"
+                        FontSize="18"
+                        SemanticProperties.Description="Show or hide password"
+                        Command="{Binding TogglePasswordCommand}" />
+                </Grid>
+            </Border>
+
+            <Button
+                Text="Forgot Password?"
+                Style="{StaticResource LinkButton}"
+                HorizontalOptions="End"
+                Command="{Binding ForgotPasswordCommand}" />
+
+            <!-- Error -->
+            <Label
+                Text="{Binding ErrorMessage}"
+                IsVisible="{Binding HasError}"
+                Style="{StaticResource ErrorLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,4,0,8" />
+
+            <!-- Lockout -->
+            <Label
+                Text="{Binding LockoutMessage}"
+                IsVisible="{Binding HasLockoutMessage}"
+                FontFamily="PoppinsMedium"
+                FontSize="13"
+                TextColor="{StaticResource Warning}"
+                HorizontalTextAlignment="Center"
+                Margin="0,4,0,8" />
+
+            <Button
+                Text="Login"
+                Style="{StaticResource PrimaryButton}"
+                Command="{Binding LoginCommand}"
+                Margin="0,4,0,0" />
+
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                HeightRequest="24"
+                Margin="0,8,0,0" />
+
+            <!-- Remember email -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="4" Margin="0,8,0,0">
+                <CheckBox
+                    IsChecked="{Binding RememberEmail, Mode=TwoWay}"
+                    VerticalOptions="Center"
+                    MinimumHeightRequest="48"
+                    MinimumWidthRequest="48"
+                    SemanticProperties.Description="Remember email" />
+                <Label
+                    Text="Remember email"
+                    VerticalOptions="Center"
+                    Style="{StaticResource SubtitleLabel}" />
+            </HorizontalStackLayout>
+
+            <Button
+                Text="Terms and Conditions"
+                Style="{StaticResource LinkButton}"
+                HorizontalOptions="Center"
+                Margin="0,4,0,0"
+                Command="{Binding GoToTermsCommand}" />
+
+            <!-- Bottom arc glow -->
+            <Grid HeightRequest="170" Margin="24,8,-24,0">
+                <controls:ArcGlowView Position="Bottom" />
+                <VerticalStackLayout VerticalOptions="End" HorizontalOptions="Center" Spacing="2" Padding="0,0,0,22">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToRegisterCommand}" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label
+                        Text="REGISTER"
+                        FontFamily="PoppinsBold"
+                        FontSize="16"
+                        CharacterSpacing="1"
+                        TextColor="{StaticResource Accent}"
+                        HorizontalTextAlignment="Center" />
+                    <Label
+                        Text="New to Kandado? Create an account"
+                        FontSize="12"
+                        TextColor="{StaticResource White}"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

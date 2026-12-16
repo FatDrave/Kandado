@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.AccountCreatedPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:AccountCreatedViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="480" HorizontalOptions="Fill" Padding="24,36,24,32" Spacing="0">
+
+            <Border
+                WidthRequest="96"
+                HeightRequest="96"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 48"
+                BackgroundColor="{StaticResource Primary}"
+                HorizontalOptions="Center">
+                <Label
+                    Text="✓"
+                    FontSize="46"
+                    FontFamily="PoppinsBold"
+                    TextColor="{StaticResource White}"
+                    HorizontalTextAlignment="Center"
+                    VerticalTextAlignment="Center" />
+            </Border>
+
+            <Label
+                Text="Account Created!"
+                Style="{StaticResource TitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,22,0,6" />
+            <Label
+                Text="Your account has been successfully registered."
+                Style="{StaticResource SubtitleLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,0,0,22" />
+
+            <!-- Backup code card -->
+            <Border Style="{StaticResource CardBorder}" Padding="18">
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        Text="YOUR ONE-TIME BACKUP CODE"
+                        FontFamily="PoppinsSemiBold"
+                        FontSize="12"
+                        CharacterSpacing="1"
+                        TextColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource MutedDark}}"
+                        HorizontalTextAlignment="Center" />
+                    <Label
+                        Text="{Binding BackupCode}"
+                        FontFamily="PoppinsBold"
+                        FontSize="30"
+                        CharacterSpacing="3"
+                        TextColor="{StaticResource Primary}"
+                        HorizontalTextAlignment="Center" />
+                    <Label
+                        Text="Save this code now. It is shown only once. Use it to sign in if you cannot get the email code."
+                        Style="{StaticResource CaptionLabel}"
+                        HorizontalTextAlignment="Center" />
+                    <Button
+                        Text="Copy Code"
+                        Style="{StaticResource OutlineButton}"
+                        Command="{Binding CopyCodeCommand}" />
+                    <Label
+                        Text="{Binding CopiedMessage}"
+                        IsVisible="{Binding HasCopiedMessage}"
+                        FontFamily="PoppinsMedium"
+                        FontSize="12"
+                        TextColor="{StaticResource Primary}"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label
+                Text="{Binding BackupWarning}"
+                IsVisible="{Binding ShowBackupWarning}"
+                Style="{StaticResource ErrorLabel}"
+                HorizontalTextAlignment="Center"
+                Margin="0,14,0,0" />
+
+            <Button
+                Text="Continue"
+                Style="{StaticResource PrimaryButton}"
+                Command="{Binding ContinueCommand}"
+                Margin="0,24,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

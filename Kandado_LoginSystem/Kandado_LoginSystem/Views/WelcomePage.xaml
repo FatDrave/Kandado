@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.WelcomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:Kandado_LoginSystem.Models"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:WelcomeViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <Grid Padding="24,16" RowDefinitions="Auto,*,Auto,Auto,Auto" MaximumWidthRequest="480" HorizontalOptions="Fill">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <Label
+                Grid.Column="0"
+                Text="KANDADO"
+                FontFamily="PoppinsBold"
+                FontSize="14"
+                CharacterSpacing="2"
+                TextColor="{StaticResource Primary}"
+                VerticalOptions="Center" />
+            <Button
+                Grid.Column="1"
+                Text="Skip"
+                Style="{StaticResource LinkButton}"
+                Command="{Binding SkipCommand}"
+                HorizontalOptions="End" />
+        </Grid>
+
+        <CarouselView
+            Grid.Row="1"
+            ItemsSource="{Binding Slides}"
+            Position="{Binding Position, Mode=TwoWay}"
+            IndicatorView="Indicator"
+            IsBounceEnabled="False"
+            Loop="False">
+            <CarouselView.ItemTemplate>
+                <DataTemplate x:DataType="models:WelcomeSlide">
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        Spacing="18"
+                        Padding="8">
+                        <Label
+                            Text="{Binding Glyph}"
+                            FontSize="72"
+                            HorizontalTextAlignment="Center" />
+                        <Label
+                            Text="{Binding Title}"
+                            Style="{StaticResource TitleLabel}"
+                            HorizontalTextAlignment="Center" />
+                        <Label
+                            Text="{Binding Body}"
+                            Style="{StaticResource SubtitleLabel}"
+                            HorizontalTextAlignment="Center"
+                            LineHeight="1.3" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CarouselView.ItemTemplate>
+        </CarouselView>
+
+        <IndicatorView
+            x:Name="Indicator"
+            Grid.Row="2"
+            HorizontalOptions="Center"
+            IndicatorColor="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}"
+            SelectedIndicatorColor="{StaticResource Primary}"
+            IndicatorSize="9"
+            Margin="0,8,0,4" />
+
+        <Label
+            Grid.Row="3"
+            Text="{Binding SlideCounter}"
+            Style="{StaticResource CaptionLabel}"
+            HorizontalTextAlignment="Center"
+            Margin="0,0,0,12" />
+
+        <Button
+            Grid.Row="4"
+            Text="{Binding NextButtonText}"
+            Style="{StaticResource PrimaryButton}"
+            Command="{Binding NextCommand}" />
+    </Grid>
+</ContentPage>

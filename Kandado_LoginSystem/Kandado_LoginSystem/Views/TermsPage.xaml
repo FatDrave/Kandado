@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Kandado_LoginSystem.Views.TermsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Kandado_LoginSystem.ViewModels"
+    x:DataType="vm:TermsViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout MaximumWidthRequest="480" HorizontalOptions="Fill" Padding="24,16,24,32" Spacing="0">
+
+            <Button
+                Text="← Back"
+                Style="{StaticResource LinkButton}"
+                HorizontalOptions="Start"
+                Command="{Binding GoBackCommand}" />
+
+            <Label
+                Text="Terms and Conditions"
+                Style="{StaticResource TitleLabel}"
+                Margin="0,8,0,16" />
+
+            <Label
+                Text="Last updated: December 2026"
+                Style="{StaticResource CaptionLabel}"
+                Margin="0,0,0,16" />
+
+            <Label
+                Text="1. Your account"
+                FontFamily="PoppinsSemiBold"
+                FontSize="15"
+                Margin="0,0,0,4" />
+            <Label
+                Text="You must give a valid email address to create a Kandado account. You are responsible for keeping your password safe."
+                Style="{StaticResource SubtitleLabel}"
+                LineHeight="1.35"
+                Margin="0,0,0,16" />
+
+            <Label
+                Text="2. Two-step verification"
+                FontFamily="PoppinsSemiBold"
+                FontSize="15"
+                Margin="0,0,0,4" />
+            <Label
+                Text="Each sign-in needs a 6-digit code sent to your email, or your backup code. Keep your backup code private. Do not share it with anyone."
+                Style="{StaticResource SubtitleLabel}"
+                LineHeight="1.35"
+                Margin="0,0,0,16" />
+
+            <Label
+                Text="3. Your data"
+                FontFamily="PoppinsSemiBold"
+                FontSize="15"
+                Margin="0,0,0,4" />
+            <Label
+                Text="Kandado uses Supabase to send email codes and to store your profile. Your backup code is stored as a one-way hash. We do not keep your signed-in session on the device after you sign out."
+                Style="{StaticResource SubtitleLabel}"
+                LineHeight="1.35"
+                Margin="0,0,0,16" />
+
+            <Label
+                Text="4. Acceptable use"
+                FontFamily="PoppinsSemiBold"
+                FontSize="15"
+                Margin="0,0,0,4" />
+            <Label
+                Text="Do not use Kandado to access accounts that are not yours. Do not try to break the sign-in protection or send too many code requests."
+                Style="{StaticResource SubtitleLabel}"
+                LineHeight="1.35"
+                Margin="0,0,0,16" />
+
+            <Label
+                Text="5. Changes"
+                FontFamily="PoppinsSemiBold"
+                FontSize="15"
+                Margin="0,0,0,4" />
+            <Label
+                Text="Kandado may change these terms as the app grows. If the terms change, the new version will be shown on this page."
+                Style="{StaticResource SubtitleLabel}"
+                LineHeight="1.35"
+                Margin="0,0,0,24" />
+
+            <Button
+                Text="Back"
+                Style="{StaticResource PrimaryButton}"
+                Command="{Binding GoBackCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
