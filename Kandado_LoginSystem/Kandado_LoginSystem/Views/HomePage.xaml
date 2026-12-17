@@ -18,7 +18,7 @@
                 </VerticalStackLayout>
                 <Image
                     Grid.Column="1"
-                    Source="logo.png"
+                    Source="{AppThemeBinding Light=logo.png, Dark=logo_dark.png}"
                     HeightRequest="56"
                     WidthRequest="56"
                     VerticalOptions="Center" />

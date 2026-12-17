@@ -7,24 +7,41 @@
     x:DataType="vm:SplashViewModel"
     Shell.NavBarIsVisible="False">
 
-    <Grid Padding="24" HorizontalOptions="Fill" VerticalOptions="Fill">
-        <VerticalStackLayout
-            HorizontalOptions="Center"
-            VerticalOptions="Center"
-            Spacing="14"
-            MaximumWidthRequest="480">
-            <Image Source="logo.png" HeightRequest="112" WidthRequest="112" HorizontalOptions="Center" />
-            <Label
-                Text="{Binding BrandText}"
-                FontFamily="PoppinsBold"
-                FontSize="26"
-                CharacterSpacing="4"
-                TextColor="{StaticResource Primary}"
-                HorizontalTextAlignment="Center" />
-            <Label
-                Text="Secure. Simple. Yours."
-                Style="{StaticResource SubtitleLabel}"
-                HorizontalTextAlignment="Center" />
-        </VerticalStackLayout>
+    <Grid>
+        <Grid Padding="24" HorizontalOptions="Fill" VerticalOptions="Fill">
+            <VerticalStackLayout
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Spacing="12"
+                MaximumWidthRequest="480">
+                <Image
+                    x:Name="LogoImage"
+                    Source="{AppThemeBinding Light=logo.png, Dark=logo_dark.png}"
+                    HeightRequest="132"
+                    WidthRequest="132"
+                    HorizontalOptions="Center" />
+                <Label
+                    x:Name="BrandLabel"
+                    Text="{Binding BrandText}"
+                    FontFamily="PoppinsBold"
+                    FontSize="28"
+                    CharacterSpacing="4"
+                    TextColor="{StaticResource Primary}"
+                    HorizontalTextAlignment="Center" />
+                <Label
+                    x:Name="Tagline"
+                    Text="Secure. Simple. Yours."
+                    Style="{StaticResource SubtitleLabel}"
+                    HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Theme choice -->
+        <Button
+            Style="{StaticResource ThemeToggleButton}"
+            ImageSource="{AppThemeBinding Light=icon_sun.png, Dark=icon_moon_dark.png}"
+            Command="{Binding ToggleThemeCommand}"
+            Margin="0,16,16,0"
+            SemanticProperties.Description="Switch light or dark theme" />
     </Grid>
 </ContentPage>

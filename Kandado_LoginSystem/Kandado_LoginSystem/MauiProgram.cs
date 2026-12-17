@@ -21,8 +21,17 @@ namespace Kandado_LoginSystem
                     fonts.AddFont("Poppins-Bold.ttf", "PoppinsBold");
                 });
 
+#if ANDROID
+            // Remove the default Android underline under Entry text (the field border is used instead).
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
+            {
+                handler.PlatformView.Background = null;
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+            });
+#endif
+
             // Services
-            builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+            builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
             builder.Services.AddSingleton<INetworkService, NetworkService>();
             builder.Services.AddSingleton<ISettingsService, SettingsService>();
             builder.Services.AddSingleton<INavigationService, NavigationService>();

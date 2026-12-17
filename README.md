@@ -81,8 +81,10 @@ dotnet build Kandado_LoginSystem/Kandado_LoginSystem/Kandado_LoginSystem.csproj 
 Debug APK (signed with the debug key):
 
 ```
-dotnet build Kandado_LoginSystem/Kandado_LoginSystem/Kandado_LoginSystem.csproj -f net9.0-android -c Debug -t:SignAndroidPackage
+dotnet build Kandado_LoginSystem/Kandado_LoginSystem/Kandado_LoginSystem.csproj -f net9.0-android -c Debug -t:SignAndroidPackage -p:EmbedAssembliesIntoApk=true -p:AndroidUseFastDeployment=false
 ```
+
+To install this APK on a phone, the flags above are required. Without them, the Debug APK uses fast deployment and closes at launch.
 
 APK path: `Kandado_LoginSystem/Kandado_LoginSystem/bin/Debug/net9.0-android/com.kandado.login-Signed.apk`
 

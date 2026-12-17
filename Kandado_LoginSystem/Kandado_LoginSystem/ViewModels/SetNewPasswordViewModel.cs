@@ -34,10 +34,15 @@ public partial class SetNewPasswordViewModel : BaseViewModel
     private string _confirmPassword = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PasswordIcon))]
     private bool _isPasswordHidden = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConfirmPasswordIcon))]
     private bool _isConfirmPasswordHidden = true;
+
+    public string PasswordIcon => IsPasswordHidden ? "icon_eye_off.png" : "icon_eye.png";
+    public string ConfirmPasswordIcon => IsConfirmPasswordHidden ? "icon_eye_off.png" : "icon_eye.png";
 
     [ObservableProperty]
     private string _strengthLabel = "Weak";

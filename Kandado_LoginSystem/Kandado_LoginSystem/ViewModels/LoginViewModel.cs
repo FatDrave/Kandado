@@ -19,6 +19,10 @@ public partial class LoginViewModel : BaseViewModel
 
     private CancellationTokenSource? _lockoutCts;
     private bool _initialized;
+    private bool _syncingTheme;
+
+    [ObservableProperty]
+    private bool _isDarkTheme;
 
     [ObservableProperty]
     private string _email = string.Empty;
@@ -30,7 +34,12 @@ public partial class LoginViewModel : BaseViewModel
     private bool _rememberEmail;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PasswordIcon))]
     private bool _isPasswordHidden = true;
+
+    public string PasswordIcon => IsPasswordHidden ? "icon_eye_off.png" : "icon_eye.png";
+
+    private bool _transitioning;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLockoutMessage))]
@@ -69,8 +78,25 @@ public partial class LoginViewModel : BaseViewModel
         if (Password.Length > 0)
             Password = string.Empty;
 
+        _syncingTheme = true;
+        IsDarkTheme = _settings.Theme == "dark";
+        _syncingTheme = false;
+
         RefreshLockout();
     }
+
+    partial void OnIsDarkThemeChanged(bool value)
+    {
+        if (_syncingTheme)
+            return;
+
+        var theme = value ? "dark" : "light";
+        _settings.SetTheme(theme);
+        App.ApplyTheme(theme);
+    }
+
+    [RelayCommand]
+    private void ToggleTheme() => IsDarkTheme = !IsDarkTheme;
 
     partial void OnIsLockedOutChanged(bool value)
     {
@@ -232,7 +258,22 @@ public partial class LoginViewModel : BaseViewModel
     private Task ForgotPasswordAsync() => _navigation.GoToAsync("forgotpassword");
 
     [RelayCommand]
-    private Task GoToRegisterAsync() => _navigation.GoToAsync("register");
+    private async Task GoToRegisterAsync()
+    {
+        if (_transitioning)
+            return;
+
+        _transitioning = true;
+        try
+        {
+            await RequestTransitionAsync("up");
+            await _navigation.GoToAsync("register", animate: false);
+        }
+        finally
+        {
+            _transitioning = false;
+        }
+    }
 
     [RelayCommand]
     private Task GoToTermsAsync() => _navigation.GoToAsync("terms");

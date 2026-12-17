@@ -7,6 +7,12 @@ public abstract partial class BaseViewModel : ObservableObject, IShakeSource
 {
     public event EventHandler? ShakeRequested;
 
+    /// <summary>
+    /// Raised when the page should play the arc transition before navigation.
+    /// The argument is "up" (toward the top) or "down" (toward the bottom).
+    /// </summary>
+    public event Func<string, Task>? TransitionRequested;
+
     [ObservableProperty]
     private bool _isBusy;
 
@@ -23,4 +29,10 @@ public abstract partial class BaseViewModel : ObservableObject, IShakeSource
     protected void RequestShake() => ShakeRequested?.Invoke(this, EventArgs.Empty);
 
     protected void ClearError() => ErrorMessage = string.Empty;
+
+    protected Task RequestTransitionAsync(string direction)
+    {
+        var handler = TransitionRequested;
+        return handler is null ? Task.CompletedTask : handler.Invoke(direction) ?? Task.CompletedTask;
+    }
 }

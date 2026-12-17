@@ -106,6 +106,9 @@ public partial class VerifyCodeViewModel : BaseViewModel
                 break;
         }
 
+        if (SupabaseAuthService.IsLocalTestAccount(_state.PendingEmail))
+            Notice = $"Test mode: use code {LocalSecrets.TestCode}.";
+
         StartResendCountdown();
     }
 

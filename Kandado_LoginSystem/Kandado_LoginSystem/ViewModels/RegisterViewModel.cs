@@ -43,10 +43,23 @@ public partial class RegisterViewModel : BaseViewModel
     private bool _acceptTerms;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PasswordIcon))]
     private bool _isPasswordHidden = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConfirmPasswordIcon))]
     private bool _isConfirmPasswordHidden = true;
+
+    public string PasswordIcon => IsPasswordHidden ? "icon_eye_off.png" : "icon_eye.png";
+    public string ConfirmPasswordIcon => IsConfirmPasswordHidden ? "icon_eye_off.png" : "icon_eye.png";
+
+    [ObservableProperty]
+    private double _pageProgress;
+
+    [ObservableProperty]
+    private string _progressHint = string.Empty;
+
+    private bool _transitioning;
 
     [ObservableProperty]
     private string _strengthLabel = "Weak";
@@ -65,6 +78,7 @@ public partial class RegisterViewModel : BaseViewModel
         _auth = auth;
         _navigation = navigation;
         _state = state;
+        UpdateProgress();
     }
 
     public void OnAppearing()
@@ -76,7 +90,44 @@ public partial class RegisterViewModel : BaseViewModel
     partial void OnPasswordChanged(string value)
     {
         UpdatePasswordState(value);
+        UpdateProgress();
     }
+
+    partial void OnFullNameChanged(string value) => UpdateProgress();
+    partial void OnEmailChanged(string value) => UpdateProgress();
+    partial void OnConfirmPasswordChanged(string value) => UpdateProgress();
+    partial void OnAcceptTermsChanged(bool value) => UpdateProgress();
+
+    private void UpdateProgress()
+    {
+        var done = 0;
+
+        if ((FullName ?? string.Empty).Trim().Length >= 3)
+            done++;
+        if (PasswordValidator.IsValidEmail(Email))
+            done++;
+        if (PasswordValidator.Check(Password).IsValid)
+            done++;
+        if (!string.IsNullOrEmpty(ConfirmPassword) &&
+            string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
+            done++;
+        if (AcceptTerms)
+            done++;
+
+        var percent = done * 20;
+        PageProgress = percent / 100.0;
+        ProgressHint = $"{GetProgressMessage(done)} · {percent}%";
+    }
+
+    private static string GetProgressMessage(int done) => done switch
+    {
+        0 => "Fill in the form to create your account",
+        1 => "Nice start",
+        2 => "Looking good",
+        3 => "Halfway there",
+        4 => "Almost done",
+        _ => "You're all set"
+    };
 
     private void UpdatePasswordState(string? value)
     {
@@ -108,7 +159,22 @@ public partial class RegisterViewModel : BaseViewModel
     private Task GoToTermsAsync() => _navigation.GoToAsync("terms");
 
     [RelayCommand]
-    private Task GoToLoginAsync() => _navigation.GoToAsync("..");
+    private async Task GoToLoginAsync()
+    {
+        if (_transitioning)
+            return;
+
+        _transitioning = true;
+        try
+        {
+            await RequestTransitionAsync("down");
+            await _navigation.GoToAsync("..", animate: false);
+        }
+        finally
+        {
+            _transitioning = false;
+        }
+    }
 
     [RelayCommand]
     private async Task RegisterAsync()

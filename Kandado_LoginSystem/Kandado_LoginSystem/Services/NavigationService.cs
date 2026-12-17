@@ -4,7 +4,7 @@ namespace Kandado_LoginSystem.Services;
 
 public sealed class NavigationService : INavigationService
 {
-    public Task GoToAsync(string route) => Shell.Current.GoToAsync(route);
+    public Task GoToAsync(string route, bool animate = true) => Shell.Current.GoToAsync(route, animate);
 
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 }

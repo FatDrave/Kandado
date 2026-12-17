@@ -8,11 +8,17 @@
     x:DataType="vm:WelcomeViewModel"
     Shell.NavBarIsVisible="False">
 
-    <Grid Padding="24,16" RowDefinitions="Auto,*,Auto,Auto,Auto" MaximumWidthRequest="480" HorizontalOptions="Fill">
+    <Grid x:Name="RootGrid" Padding="24,16" RowDefinitions="Auto,*,Auto,Auto,Auto" HorizontalOptions="Fill">
 
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-            <Label
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+            <Image
                 Grid.Column="0"
+                Source="{AppThemeBinding Light=logo.png, Dark=logo_dark.png}"
+                HeightRequest="32"
+                WidthRequest="32"
+                VerticalOptions="Center" />
+            <Label
+                Grid.Column="1"
                 Text="KANDADO"
                 FontFamily="PoppinsBold"
                 FontSize="14"
@@ -20,11 +26,20 @@
                 TextColor="{StaticResource Primary}"
                 VerticalOptions="Center" />
             <Button
-                Grid.Column="1"
+                Grid.Column="2"
+                Style="{StaticResource ThemeToggleButton}"
+                ImageSource="{AppThemeBinding Light=icon_sun.png, Dark=icon_moon_dark.png}"
+                Command="{Binding ToggleThemeCommand}"
+                VerticalOptions="Center"
+                SemanticProperties.Description="Switch light or dark theme" />
+            <Button
+                Grid.Column="3"
                 Text="Skip"
                 Style="{StaticResource LinkButton}"
                 Command="{Binding SkipCommand}"
-                HorizontalOptions="End" />
+                HorizontalOptions="End"
+                Padding="8,0"
+                VerticalOptions="Center" />
         </Grid>
 
         <CarouselView
@@ -39,12 +54,22 @@
                     <VerticalStackLayout
                         HorizontalOptions="Center"
                         VerticalOptions="Center"
-                        Spacing="18"
+                        Spacing="22"
                         Padding="8">
-                        <Label
-                            Text="{Binding Glyph}"
-                            FontSize="72"
-                            HorizontalTextAlignment="Center" />
+                        <Border
+                            WidthRequest="168"
+                            HeightRequest="168"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 84"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryLightDark}}"
+                            HorizontalOptions="Center">
+                            <Image
+                                Source="{Binding Image}"
+                                HeightRequest="126"
+                                WidthRequest="126"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
                         <Label
                             Text="{Binding Title}"
                             Style="{StaticResource TitleLabel}"

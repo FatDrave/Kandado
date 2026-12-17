@@ -21,7 +21,7 @@
                 HorizontalOptions="Start"
                 Command="{Binding GoBackCommand}" />
 
-            <Image Source="logo.png" HeightRequest="64" WidthRequest="64" HorizontalOptions="Center" Margin="0,4,0,0" />
+            <Image Source="{AppThemeBinding Light=logo.png, Dark=logo_dark.png}" HeightRequest="64" WidthRequest="64" HorizontalOptions="Center" Margin="0,4,0,0" />
 
             <Label
                 Text="{Binding Title}"

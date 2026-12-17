@@ -1,6 +1,16 @@
 <svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M178 214V176C178 148.386 200.386 126 228 126C255.614 126 278 148.386 278 176V214" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
-    <rect x="144" y="210" width="168" height="144" rx="28" fill="#FFFFFF"/>
-    <path d="M204 246V318" stroke="#16A34A" stroke-width="15" stroke-linecap="round"/>
-    <path d="M252 246L212 281L254 318" stroke="#16A34A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="scale(3.8)">
+        <!-- Shackle -->
+        <path d="M40 44V32C40 21 48.5 13 60 13C71.5 13 80 21 80 32V44" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+        <!-- Lock body -->
+        <rect x="20" y="40" width="80" height="64" rx="16" stroke="#FFFFFF" stroke-width="8"/>
+        <!-- Inner shackle accent, flowing into the K -->
+        <path d="M60 21.5C53.5 21.5 50 25.5 50 32V51C50 56 48.5 58.5 46 59.5" stroke="#DCFCE7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- K -->
+        <path d="M46 60V90" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M46 73L66 57" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M51 71L69 90" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+        <!-- Eye next to the K -->
+        <path d="M76 73Q82.5 83 89 73" stroke="#DCFCE7" stroke-width="5" stroke-linecap="round"/>
+    </g>
 </svg>

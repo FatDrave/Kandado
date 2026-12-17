@@ -15,6 +15,9 @@ public sealed class SupabaseAuthService : IAuthService
     public const string InvalidCredentialsMessage = "Incorrect email or password.";
     public const string InvalidCodeMessage = "That code is not valid or has expired. Check the code and try again.";
     public const string GenericErrorMessage = "Something went wrong. Please try again.";
+    public const string LocalTestAccessToken = "local-test-session";
+    private const string TestUserId = "local-test-user";
+    private const string TestAdminId = "local-test-admin";
 
     private readonly HttpClient _http;
     private readonly INetworkService _network;
@@ -30,8 +33,19 @@ public sealed class SupabaseAuthService : IAuthService
     public Task<AuthResult> SignUpAsync(string email, string password, string fullName, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            var cleanEmail = email.Trim();
+            if (LocalSecrets.EnableTestMode)
+            {
+                if (IsAdminEmail(cleanEmail))
+                    return AuthResult.Fail(AuthErrorKind.AlreadyRegistered,
+                        "This email is already registered. Try logging in.");
+
+                if (IsAllowedTestEmail(cleanEmail))
+                    return AuthResult.Ok(userId: TestUserId, email: cleanEmail, fullName: fullName.Trim());
+            }
+
             var (status, doc, raw) = await SendAsync(HttpMethod.Post, "/auth/v1/signup",
-                new { email = email.Trim(), password, data = new { full_name = fullName.Trim() } }, null, ct);
+                new { email = cleanEmail, password, data = new { full_name = fullName.Trim() } }, null, ct);
 
             if (status is >= 200 and < 300 && doc is not null)
             {
@@ -56,8 +70,12 @@ public sealed class SupabaseAuthService : IAuthService
     public Task<AuthResult> ResendSignupCodeAsync(string email, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            var cleanEmail = email.Trim();
+            if (IsLocalTestAccount(cleanEmail))
+                return AuthResult.Ok(email: cleanEmail);
+
             var (status, doc, raw) = await SendAsync(HttpMethod.Post, "/auth/v1/resend",
-                new { type = "signup", email = email.Trim() }, null, ct);
+                new { type = "signup", email = cleanEmail }, null, ct);
 
             if (status is >= 200 and < 300)
                 return AuthResult.Ok(email: email.Trim());
@@ -66,13 +84,34 @@ public sealed class SupabaseAuthService : IAuthService
         });
 
     public Task<AuthResult> VerifySignupAsync(string email, string code, CancellationToken ct = default)
-        => RunAsync(() => VerifyAsync("signup", email, code, ct));
+        => RunAsync(() =>
+        {
+            var cleanEmail = email.Trim();
+            if (IsAllowedTestEmail(cleanEmail))
+                return Task.FromResult(VerifyTestCode(cleanEmail, code, TestUserId, "Ken Everard"));
+
+            return VerifyAsync("signup", cleanEmail, code, ct);
+        });
 
     public Task<AuthResult> SignInAsync(string email, string password, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            var cleanEmail = email.Trim();
+            if (LocalSecrets.EnableTestMode)
+            {
+                if (IsAdminEmail(cleanEmail))
+                {
+                    return string.Equals(password, LocalSecrets.TestAdminPassword, StringComparison.Ordinal)
+                        ? AuthResult.Ok(userId: TestAdminId, accessToken: LocalTestAccessToken, email: cleanEmail, fullName: "Admin")
+                        : AuthResult.Fail(AuthErrorKind.InvalidCredentials, InvalidCredentialsMessage);
+                }
+
+                if (IsAllowedTestEmail(cleanEmail))
+                    return AuthResult.Ok(userId: TestUserId, accessToken: LocalTestAccessToken, email: cleanEmail, fullName: "Ken Everard");
+            }
+
             var (status, doc, raw) = await SendAsync(HttpMethod.Post, "/auth/v1/token?grant_type=password",
-                new { email = email.Trim(), password }, null, ct);
+                new { email = cleanEmail, password }, null, ct);
 
             if (status is >= 200 and < 300 && doc is not null)
                 return ParseSession(doc, email.Trim());
@@ -91,8 +130,12 @@ public sealed class SupabaseAuthService : IAuthService
     public Task<AuthResult> SendLoginCodeAsync(string email, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            var cleanEmail = email.Trim();
+            if (IsLocalTestAccount(cleanEmail))
+                return AuthResult.Ok(email: cleanEmail);
+
             var (status, doc, raw) = await SendAsync(HttpMethod.Post, "/auth/v1/otp",
-                new { email = email.Trim(), create_user = false }, null, ct);
+                new { email = cleanEmail, create_user = false }, null, ct);
 
             if (status is >= 200 and < 300)
                 return AuthResult.Ok(email: email.Trim());
@@ -103,13 +146,22 @@ public sealed class SupabaseAuthService : IAuthService
     public Task<AuthResult> VerifyLoginCodeAsync(string email, string code, CancellationToken ct = default)
         => RunAsync(async () =>
         {
-            var result = await VerifyAsync("email", email, code, ct);
+            var cleanEmail = email.Trim();
+            if (IsLocalTestAccount(cleanEmail))
+            {
+                var admin = IsAdminEmail(cleanEmail);
+                return VerifyTestCode(cleanEmail, code,
+                    admin ? TestAdminId : TestUserId,
+                    admin ? "Admin" : "Ken Everard");
+            }
+
+            var result = await VerifyAsync("email", cleanEmail, code, ct);
             if (result.IsSuccess)
                 return result;
 
             // Some Supabase projects classify email OTP as "magiclink".
             if (result.ErrorKind == AuthErrorKind.InvalidCode)
-                result = await VerifyAsync("magiclink", email, code, ct);
+                result = await VerifyAsync("magiclink", cleanEmail, code, ct);
 
             return result;
         });
@@ -117,8 +169,12 @@ public sealed class SupabaseAuthService : IAuthService
     public Task<AuthResult> SendRecoveryCodeAsync(string email, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            var cleanEmail = email.Trim();
+            if (IsLocalTestAccount(cleanEmail))
+                return AuthResult.Ok(email: cleanEmail);
+
             var (status, doc, raw) = await SendAsync(HttpMethod.Post, "/auth/v1/recover",
-                new { email = email.Trim() }, null, ct);
+                new { email = cleanEmail }, null, ct);
 
             if (status is >= 200 and < 300)
                 return AuthResult.Ok(email: email.Trim());
@@ -127,11 +183,26 @@ public sealed class SupabaseAuthService : IAuthService
         });
 
     public Task<AuthResult> VerifyRecoveryCodeAsync(string email, string code, CancellationToken ct = default)
-        => RunAsync(() => VerifyAsync("recovery", email, code, ct));
+        => RunAsync(() =>
+        {
+            var cleanEmail = email.Trim();
+            if (IsLocalTestAccount(cleanEmail))
+            {
+                var admin = IsAdminEmail(cleanEmail);
+                return Task.FromResult(VerifyTestCode(cleanEmail, code,
+                    admin ? TestAdminId : TestUserId,
+                    admin ? "Admin" : "Ken Everard"));
+            }
+
+            return VerifyAsync("recovery", cleanEmail, code, ct);
+        });
 
     public Task<AuthResult> UpdatePasswordAsync(string accessToken, string newPassword, CancellationToken ct = default)
         => RunAsync(async () =>
         {
+            if (LocalSecrets.EnableTestMode && accessToken == LocalTestAccessToken)
+                return AuthResult.Ok();
+
             using var request = CreateRequest(HttpMethod.Put, "/auth/v1/user", new { password = newPassword }, accessToken);
             var (status, doc, raw) = await SendRequestAsync(request, ct);
 
@@ -143,6 +214,22 @@ public sealed class SupabaseAuthService : IAuthService
 
             return MapError(status, doc, raw, AuthErrorKind.Unknown);
         });
+
+    // ---------- local test mode helpers ----------
+
+    public static bool IsLocalTestAccount(string? email)
+        => LocalSecrets.EnableTestMode && (IsAdminEmail(email) || IsAllowedTestEmail(email));
+
+    private static bool IsAdminEmail(string? email)
+        => string.Equals((email ?? string.Empty).Trim(), LocalSecrets.TestAdminEmail, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsAllowedTestEmail(string? email)
+        => LocalSecrets.EnableTestMode && string.Equals((email ?? string.Empty).Trim(), LocalSecrets.TestAllowedEmail, StringComparison.OrdinalIgnoreCase);
+
+    private static AuthResult VerifyTestCode(string email, string code, string userId, string fullName)
+        => string.Equals(code.Trim(), LocalSecrets.TestCode, StringComparison.Ordinal)
+            ? AuthResult.Ok(userId: userId, accessToken: LocalTestAccessToken, email: email, fullName: fullName)
+            : AuthResult.Fail(AuthErrorKind.InvalidCode, InvalidCodeMessage);
 
     // ---------- helpers ----------
 
@@ -190,6 +277,9 @@ public sealed class SupabaseAuthService : IAuthService
 
         if (status == 0)
             return AuthResult.Fail(AuthErrorKind.Network, NetworkErrorMessage);
+
+        if (status >= 500)
+            return AuthResult.Fail(AuthErrorKind.Unknown, "The server could not send the email code. Please try again in a moment.");
 
         var text = raw.ToLowerInvariant();
                     if (text.Contains("invalid login credentials"))
@@ -239,6 +329,10 @@ public sealed class SupabaseAuthService : IAuthService
         try
         {
             return await action();
+        }
+        catch (Exception ex) when (ex is TaskCanceledException or TimeoutException)
+        {
+            return AuthResult.Fail(AuthErrorKind.Network, "The server took too long to respond. Please try again.");
         }
         catch (Exception ex) when (IsNetworkException(ex))
         {

@@ -1,0 +1,14 @@
+<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Shackle -->
+    <path d="M40 44V32C40 21 48.5 13 60 13C71.5 13 80 21 80 32V44" stroke="#F9FAFB" stroke-width="8" stroke-linecap="round"/>
+    <!-- Lock body -->
+    <rect x="20" y="40" width="80" height="64" rx="16" fill="#0B1220" stroke="#F9FAFB" stroke-width="8"/>
+    <!-- Green inner shackle accent, flowing into the K -->
+    <path d="M60 21.5C53.5 21.5 50 25.5 50 32V51C50 56 48.5 58.5 46 59.5" stroke="#22C55E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- K -->
+    <path d="M46 60V90" stroke="#F9FAFB" stroke-width="8" stroke-linecap="round"/>
+    <path d="M46 73L66 57" stroke="#F9FAFB" stroke-width="8" stroke-linecap="round"/>
+    <path d="M51 71L69 90" stroke="#F9FAFB" stroke-width="8" stroke-linecap="round"/>
+    <!-- Eye next to the K -->
+    <path d="M76 73Q82.5 83 89 73" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -19,6 +19,7 @@ public sealed class SupabaseProfileService : IProfileService
     private readonly INetworkService _network;
     private readonly string _baseUrl = LocalSecrets.SupabaseUrl.TrimEnd('/');
     private readonly string _key = LocalSecrets.SupabasePublishableKey;
+    private static readonly Dictionary<string, string> LocalBackupHashes = new();
 
     public SupabaseProfileService(HttpClient http, INetworkService network)
     {
@@ -29,6 +30,12 @@ public sealed class SupabaseProfileService : IProfileService
     public async Task<ProfileResult> SaveBackupCodeAsync(
         string userId, string email, string? fullName, string accessToken, string backupCodeHash, CancellationToken ct = default)
     {
+        if (accessToken == SupabaseAuthService.LocalTestAccessToken)
+        {
+            LocalBackupHashes[userId] = backupCodeHash;
+            return new ProfileResult(true);
+        }
+
         if (!_network.IsInternetAvailable)
             return new ProfileResult(false, NetworkErrorMessage);
 
@@ -66,6 +73,16 @@ public sealed class SupabaseProfileService : IProfileService
     public async Task<ProfileResult> VerifyBackupCodeAsync(
         string userId, string accessToken, string backupCode, CancellationToken ct = default)
     {
+        if (accessToken == SupabaseAuthService.LocalTestAccessToken)
+        {
+            if (!LocalBackupHashes.TryGetValue(userId, out var localHash) || string.IsNullOrEmpty(localHash))
+                return new ProfileResult(false, "No backup code found for this account.");
+
+            return string.Equals(localHash, BackupCodeGenerator.Hash(backupCode), StringComparison.OrdinalIgnoreCase)
+                ? new ProfileResult(true)
+                : new ProfileResult(false, "Incorrect backup code.");
+        }
+
         if (!_network.IsInternetAvailable)
             return new ProfileResult(false, NetworkErrorMessage);
 
